@@ -444,7 +444,7 @@ function Shell({ children, go, activePage, st, darkMode, setDarkMode }) {
       </nav>
 
       {/* Content */}
-      <main style={{maxWidth:520,margin:"0 auto",padding:"20px 16px 100px",position:"relative",zIndex:1}}>
+      <main style={{width:"100%",padding:"20px 16px 100px",position:"relative",zIndex:1,boxSizing:"border-box"}}>
         {children}
       </main>
     </div>
@@ -646,11 +646,8 @@ function GardenPage({ st, go, darkMode, setDarkMode }) {
 ═══════════════════════════════════════════════════════════════ */
 function NamesPage({ st, go, darkMode, setDarkMode }) {
   const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState(null);
   const unlocked = st.current_day;
-
-  const filtered = NAMES.filter(n =>
-    n.id <= unlocked && (search === "" || n.name.includes(search) || n.meaning.includes(search))
-  );
 
   return (
     <Shell go={go} activePage="names" st={st} darkMode={darkMode} setDarkMode={setDarkMode}>
@@ -674,7 +671,7 @@ function NamesPage({ st, go, darkMode, setDarkMode }) {
           const isFiltered = search && !(n.name.includes(search)||n.meaning.includes(search));
           if(isFiltered) return null;
           return (
-            <div key={n.id} style={{...card,padding:"18px 14px",textAlign:"center",opacity:isUnlocked?1:0.45,transition:"opacity .3s, transform .2s, box-shadow .2s",animation:`bloom .4s ${i*.02}s ease both`,cursor:isUnlocked?"default":"not-allowed"}} className={isUnlocked?"card-hover":""}>
+            <div key={n.id} onClick={()=>isUnlocked&&setSelected(n)} style={{...card,padding:"18px 14px",textAlign:"center",opacity:isUnlocked?1:0.45,transition:"opacity .3s, transform .2s, box-shadow .2s",animation:`bloom .4s ${i*.02}s ease both`,cursor:isUnlocked?"pointer":"not-allowed"}} className={isUnlocked?"card-hover":""}>
               <div style={{fontSize:11,color:"var(--text3)",marginBottom:6}}>#{toAr(n.id)}</div>
               {isUnlocked ? (
                 <>
@@ -691,6 +688,23 @@ function NamesPage({ st, go, darkMode, setDarkMode }) {
           );
         })}
       </div>
+
+      {/* Detail modal */}
+      {selected && (
+        <div onClick={()=>setSelected(null)} style={{position:"fixed",inset:0,zIndex:200,background:"rgba(0,0,0,.5)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,backdropFilter:"blur(4px)"}}>
+          <div onClick={e=>e.stopPropagation()} style={{...card,padding:"36px 28px",maxWidth:420,width:"100%",textAlign:"center",position:"relative",animation:"scaleIn .3s ease"}}>
+            <button onClick={()=>setSelected(null)} style={{position:"absolute",top:14,left:14,background:"transparent",fontSize:18,color:"var(--text3)",padding:4}}>✕</button>
+            <div style={{fontSize:12,color:"var(--text3)",marginBottom:12,letterSpacing:2}}>#{toAr(selected.id)}</div>
+            <div style={{fontFamily:"var(--font-name)",fontSize:48,fontWeight:700,color:"var(--text)",lineHeight:1.2,marginBottom:20,background:"linear-gradient(135deg, var(--text) 30%, var(--gold))",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",backgroundClip:"text"}}>
+              {selected.name}
+            </div>
+            <div style={{width:40,height:2,background:"linear-gradient(90deg,transparent,var(--gold),transparent)",margin:"0 auto 20px",borderRadius:2}}/>
+            <p style={{fontSize:15,color:"var(--text2)",lineHeight:2.1,fontFamily:"var(--font-name)",fontStyle:"italic"}}>
+              {selected.meaning}
+            </p>
+          </div>
+        </div>
+      )}
     </Shell>
   );
 }
