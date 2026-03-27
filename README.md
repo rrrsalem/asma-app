@@ -1,5 +1,7 @@
 # أسماء الله الحسنى — Asmaul Husna
 
+**Live app: [asmaaah.netlify.app](https://asmaaah.netlify.app)**
+
 A daily spiritual app to learn the 99 Names of Allah. Each day you unlock a new name, read its meaning, complete your dhikr (33×), and track your journey over 99 days.
 
 **Features:**
